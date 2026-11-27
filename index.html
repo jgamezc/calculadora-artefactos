@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calculadora de artefactos</title>
+<meta name="description" content="Calcula cuántas vueltas al dominio necesitas para conseguir los artefactos que buscas en Genshin Impact, y simúlalas. Herramienta de fans, no oficial.">
+<meta name="theme-color" content="#1c2130">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Artefactos">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+<body>
+<div class="app">
+<header class="bar">
+ <div class="brand"><h1>Calculadora de artefactos</h1>
+ <svg class="orn" viewBox="0 0 420 14" aria-hidden="true"><defs><linearGradient id="og" x1="0" x2="1"><stop offset="0" stop-color="#d3bc8e"/><stop offset=".6" stop-color="#d3bc8e"/><stop offset="1" stop-color="#d3bc8e" stop-opacity="0"/></linearGradient></defs><rect x="14" y="6.5" width="406" height="1" fill="url(#og)"/><path d="M7 1l6 6-6 6-6-6z" fill="#f2d9a4"/></svg></div>
+ <nav class="tabs" role="tablist"><button role="tab" data-view="piezas" aria-selected="true">Piezas</button><button role="tab" data-view="sim" aria-selected="false">Simulación</button><button role="tab" data-view="ajustes" aria-selected="false">Ajustes</button></nav>
+ <div class="barright"><button class="boxtog" id="boxTog" role="switch" aria-checked="true"><span>Usar Relicario</span><i class="sw"></i></button><div class="ktabs" title="Cuántos artefactos de las piezas marcadas necesitas conseguir. 1 = cualquiera; el total = todos."><span class="lbl">Artefactos Requeridos</span><div class="seg" id="kSeg"></div></div></div>
+</header>
+
+<div class="stage">
+ <section class="view" id="view-piezas" role="tabpanel"><div class="slotpick" id="slotPick" role="tablist" aria-label="Pieza"></div><div class="slots" id="slots"></div></section>
+ <section class="view" id="view-ajustes" role="tabpanel" hidden>
+  <div class="settings">
+   <div class="panel"><h2>Subestadísticas buenas</h2><div class="chips" id="goodChips"></div>
+</div>
+   <div class="panel simpanel"><h2>Simulación</h2>
+    <button class="pswitch" id="allTog" role="switch" aria-checked="false"><span>Subir todos los artefactos a +20 y quedarse con los mejores</span><i class="sw"></i></button>
+    <button class="pswitch" id="cvTog" role="switch" aria-checked="false"><span>Priorizar el Valor Crítico al elegir las piezas</span><i class="sw"></i></button>
+    <button class="pswitch" id="autoTog" role="switch" aria-checked="false"><span>Subir automáticamente las piezas equipadas a +20</span><i class="sw"></i></button>
+    <label class="xrow"><span>Días de esfuerzo extra tras cumplir el criterio</span><input type="number" id="xdays" min="0" step="1"></label></div>
+   <div class="panel"><h2>Dominio y resina</h2>
+    <div class="fields2">
+     <label style="grid-column:1/-1"><span class="lbl">Origen de las piezas</span><select id="src"><option value="0.5">Solo el set que buscas</option><option value="1">Cualquiera de los dos sets</option></select></label>
+     <label><span class="lbl">5★ por vuelta</span><input type="number" id="per" step="0.005" min="1" max="2"></label>
+     <label><span class="lbl">Resina por vuelta</span><input type="number" id="rpr" min="1"></label>
+     <label><span class="lbl">Resina por día</span><input type="number" id="rpd" min="1"></label>
+    </div>
+    </div>
+  </div>
+ </section>
+
+ <section class="view" id="view-sim" role="tabpanel" hidden>
+  <div class="simbar">
+   <button class="go" id="simGo"><span id="simGoTxt">Simular</span></button><span class="sep"></span>
+   <div class="stats" id="simStats"></div>
+  </div>
+  <div class="simbody">
+   <div class="simleft">
+    <div class="panel best"><h3>Mejor equipamiento<button class="totbtn" id="totBtn" type="button">Totales</button></h3><div class="bestrow" id="bestRow"></div></div>
+    <div class="inv">
+     <div class="invhead"><div class="ftabs" id="invTabs"><button data-f="all" aria-pressed="true">Todos</button><button data-f="q" aria-pressed="false">Cumplen</button><button data-f="set" aria-pressed="false">Del set</button><button data-f="box" aria-pressed="false">Relicario</button><button data-f="ex" aria-pressed="false" hidden>Extra</button></div><span class="cnt" id="invCnt"></span></div>
+     <div class="invgrid" id="invGrid"></div>
+    </div>
+   </div>
+   <div class="side" id="side"><button class="sheetx" id="sheetX" type="button" aria-label="Cerrar">×</button>
+    <div class="detail" id="detail"></div>
+    <div class="totals" id="totals" hidden></div>
+   </div>
+  </div>
+ </section>
+</div>
+
+<section class="panel result" aria-live="polite">
+ <div class="hero"><p class="lbl">Con un 50% de probabilidad</p><div class="big" id="bigN">—</div><div class="u">vueltas</div><p class="msg" id="meanTxt"></p></div>
+ <div><table><thead><tr><th>Prob.</th><th>Vueltas</th><th>Resina</th><th>Concentrada</th><th>Días</th></tr></thead><tbody id="tbl"></tbody></table></div>
+ <div><p class="figlbl">Probabilidad acumulada</p><div class="fig"><svg id="chart" role="img" aria-label="Probabilidad acumulada según el número de vueltas"></svg></div></div>
+</section>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c8"/><stop offset="1" stop-color="#e2b46a"/></linearGradient></defs><g id="sprite"></g></svg>
+<div class="scrim" id="scrim"></div>
+<div id="ddPop" role="listbox" aria-hidden="true"></div>
+<noscript><p style="padding:24px;color:#ece5d8">Esta calculadora necesita JavaScript.</p></noscript>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
